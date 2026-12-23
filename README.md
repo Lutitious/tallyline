@@ -40,6 +40,35 @@ Tallyline requires Python 3.9+, Node.js/npm for the browser adapter, and a separ
 
 To restore an existing admin session without leaving the page, the client must also allow the exact redirect URI `TALLYLINE_URL/silent-check-sso.html`. If browser privacy settings block silent sign-in, sign in again using the account menu.
 
+### Custom ports
+
+For local Docker testing, edit the following entries in [compose.yaml](./compose.yaml), for example to use port `9000` for Tallyline and `8180` for Keycloak:
+
+```yaml
+services:
+  keycloak:
+    ports:
+      - "8180:8080"
+  tallyline:
+    environment:
+      TALLYLINE_KEYCLOAK_URL: http://localhost:8180
+      TALLYLINE_KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+    ports:
+      - "9000:8000"
+```
+
+Change only these entries, keeping the other service settings. The number before the colon is the host port; leave the container ports (`8000` and `8080`) and the internal Keycloak URL unchanged. Run `docker compose up -d` to recreate the services, then open <http://localhost:8180/admin> and, in the `tallyline` realm's `tallyline-web` client, add:
+
+- **Valid redirect URIs:** `http://localhost:9000/` and `http://localhost:9000/silent-check-sso.html`
+- **Valid post logout redirect URIs:** `http://localhost:9000/`
+- **Web origins:** `http://localhost:9000`
+
+Save the client settings and open <http://localhost:9000>. If using `127.0.0.1` instead of `localhost`, add the equivalent entries for that exact address. Existing realm settings persist in the Keycloak volume and are not overwritten by editing the import file.
+
+For a manual installation, use `.venv/bin/python server.py --port 9000` and configure the same client URLs. If Keycloak uses a different port, set its public URL too, for example `TALLYLINE_KEYCLOAK_URL=http://localhost:8180 .venv/bin/python server.py --port 9000`.
+
+**Existing counts:** Changing Keycloak's public URL, including its port, changes the account issuer used to identify count owners. Existing accounts will not automatically see counts created under the old issuer. Keep the existing public Keycloak URL if you need continued access, and back up both databases before changing it.
+
 For use from other devices, put both services behind appropriately configured HTTPS endpoints on a trusted network. Preserve the original `Host` header when proxying Tallyline. Open Tallyline using its network-reachable address before sharing: `localhost` and `127.0.0.1` refer to each device itself, so a QR code containing either address will not work on another device.
 
 The SQLite database is stored at `data/tallyline.sqlite3`; set `TALLYLINE_DB` to choose another path. Account-based counts use a new database format and do not import the previous password-based instances. Back up both the Tallyline database and Keycloak's persistent database: resetting Keycloak's realm can change account IDs and prevent access to existing counts. Protect backups because they include tally data and access credentials.
