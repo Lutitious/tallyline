@@ -4,7 +4,57 @@ Tallyline is a free, open-source election-night tallying tool, built independent
 
 ## Setup
 
-### Quick start with Docker
+### Public deployment on a Linux VM
+
+The production Docker Compose configuration runs Keycloak with PostgreSQL and keeps both it and Tallyline bound to the VM's loopback interface. A separately managed Caddy server on the VM provides public HTTPS. The local quick start below is not suitable for public deployment.
+
+1. Point two public DNS names, such as `tally.example.com` and `auth.example.com`, to the VM. Allow inbound ports 80 and 443 for Caddy, but do not expose the app, Keycloak or PostgreSQL ports publicly.
+2. Copy the example configuration and restrict access to it:
+   ```sh
+   cp .env.production.example .env.production
+   chmod 600 .env.production
+   ```
+3. Edit `.env.production`. Set `TALLYLINE_PUBLIC_URL` and `KEYCLOAK_PUBLIC_URL` to the **public HTTPS origins** for Tallyline and Keycloak, respectively, with no trailing slash or path. Include the port if using a nonstandard public HTTPS port. Do not use `localhost`: sign-in redirects must be reachable by every user's browser. Set `KEYCLOAK_ADMIN_USER` and use distinct, strong values for `KEYCLOAK_ADMIN_PASSWORD` and `KEYCLOAK_DB_PASSWORD`; for example, run `openssl rand -hex 32` separately for each password. Keep this file and Docker access private.
+4. Start the stack:
+   ```sh
+   docker compose --env-file .env.production -f compose.production.yaml up -d --build
+   ```
+5. Configure Caddy as described below, then open the public Tallyline URL. Choose **Sign in / sign up** and use **Register** to create an account. Keycloak may take a little time to start on its first run.
+
+To change the loopback ports, set `TALLYLINE_PORT` and `KEYCLOAK_PORT` in `.env.production`, recreate the stack with the same `up -d --build` command, and update the Caddy upstream ports to match. These ports are local to the VM, not the public HTTPS ports. Keep the two container ports and the internal Keycloak URL in the Compose file unchanged.
+
+#### Caddy
+
+Add site blocks like these to the separately managed Caddy configuration. Replace both hostnames and **replace `203.0.113.42` with your own trusted administrator's public IP address**; add any other trusted IPv4 or IPv6 addresses as needed. Caddy must be directly reachable by clients for this `remote_ip` restriction to identify the administrator correctly. The example uses the default loopback ports:
+
+```caddyfile
+tally.example.com {
+    reverse_proxy 127.0.0.1:8000
+}
+
+auth.example.com {
+    @block_admin {
+        path /admin /admin/* /realms/master /realms/master/*
+        not remote_ip 203.0.113.42
+    }
+    respond @block_admin 403
+    reverse_proxy 127.0.0.1:8081
+}
+```
+
+Validate and reload your existing Caddy configuration using your usual process. Caddy must be able to obtain and renew certificates for both names. Its standard reverse proxy forwards the original host and HTTPS scheme to Keycloak; retain those settings. If Caddy is behind another proxy, configure trusted proxies and an appropriate client-IP restriction carefully, or restrict administration through a VPN instead. Do not trust arbitrary forwarded headers. The example assumes Caddy runs on the VM host; a Caddy container needs separately configured network access to the services rather than its own loopback interface.
+
+The Keycloak admin console is at `https://auth.example.com/admin/`, accessible only from the allowed address in this example. The extra restriction protects Keycloak administration while leaving account registration and login public. Configure SMTP, enable forgot-password in the realm login settings, and test email delivery and account recovery before relying on them.
+
+#### Data and operational considerations
+
+The named volumes `tallyline_data` and `keycloak_postgres_data` persist across container restarts and ordinary `docker compose down`; `docker compose down -v` deletes them. Regularly back up **both** the SQLite database and PostgreSQL database using consistent, database-aware backups (or stop the services before copying their volumes), protect the backups, and test restoration. Keep Keycloak's data and Tallyline's data together: losing or resetting Keycloak can change account IDs and prevent access to existing counts.
+
+The realm is imported only when first created. Changing `.env.production` later does not update an existing realm's redirect URIs, logout URIs or web origins; update those in Keycloak's `tallyline-web` client when changing the Tallyline URL. Changing Keycloak's public URL also changes its issuer, which identifies count owners, so existing counts may become inaccessible. Choose the final URLs before creating accounts and counts, and plan a migration before changing the Keycloak URL.
+
+Anyone who can reach the sign-in service can register an account and create their own instances. Consider abuse, capacity, monitoring, updates and access controls before opening registration to the internet. This remains an unaudited prototype, not an official election system.
+
+### Local quick start with Docker
 
 Install Docker with Compose, then run:
 

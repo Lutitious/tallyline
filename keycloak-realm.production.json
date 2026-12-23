@@ -1,0 +1,39 @@
+{
+  "realm": "tallyline",
+  "enabled": true,
+  "registrationAllowed": true,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "clients": [
+    {
+      "clientId": "tallyline-web",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${TALLYLINE_PUBLIC_URL}/"
+      },
+      "redirectUris": [
+        "${TALLYLINE_PUBLIC_URL}/",
+        "${TALLYLINE_PUBLIC_URL}/silent-check-sso.html"
+      ],
+      "webOrigins": ["${TALLYLINE_PUBLIC_URL}"],
+      "protocolMappers": [
+        {
+          "name": "tallyline-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "tallyline-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ]
+}
