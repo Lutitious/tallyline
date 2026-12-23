@@ -1,0 +1,32 @@
+{
+  "realm": "tallyline",
+  "enabled": true,
+  "registrationAllowed": true,
+  "accessTokenLifespan": 300,
+  "clients": [
+    {
+      "clientId": "tallyline-web",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "redirectUris": ["http://127.0.0.1:8000/*", "http://localhost:8000/*"],
+      "webOrigins": ["http://127.0.0.1:8000", "http://localhost:8000"],
+      "protocolMappers": [
+        {
+          "name": "tallyline-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "tallyline-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ]
+}

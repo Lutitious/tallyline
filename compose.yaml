@@ -1,0 +1,28 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.2.5
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-change-me}
+    ports:
+      - "8080:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+      - ./keycloak-realm.json:/opt/keycloak/data/import/tallyline-realm.json:ro
+
+  tallyline:
+    build: .
+    depends_on:
+      - keycloak
+    environment:
+      TALLYLINE_KEYCLOAK_URL: http://localhost:8080
+      TALLYLINE_KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+    ports:
+      - "8000:8000"
+    volumes:
+      - tallyline_data:/app/data
+
+volumes:
+  keycloak_data:
+  tallyline_data:
