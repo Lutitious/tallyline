@@ -9,7 +9,7 @@ services:
       - "8080:8080"
     volumes:
       - keycloak_data:/opt/keycloak/data
-      - ./keycloak-realm.json:/opt/keycloak/data/import/tallyline-realm.json:ro
+      - ./keycloak-realm.json:/opt/keycloak/data/import/tallyline-realm.json:ro,z
 
   tallyline:
     build: .

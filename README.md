@@ -23,6 +23,10 @@ The production Docker Compose configuration runs Keycloak with PostgreSQL and ke
 
 To change the loopback ports, set `TALLYLINE_PORT` and `KEYCLOAK_PORT` in `.env.production`, recreate the stack with the same `up -d --build` command, and update the Caddy upstream ports to match. These ports are local to the VM, not the public HTTPS ports. Keep the two container ports and the internal Keycloak URL in the Compose file unchanged.
 
+Docker Compose interpolates `$` in unquoted and double-quoted `.env` values. Use single quotes around a value containing `$`, or generate hexadecimal passwords as suggested above. PostgreSQL applies its initial password only when its data volume is created: changing `KEYCLOAK_DB_PASSWORD` later also requires changing the database user's password in PostgreSQL. Likewise, changing the bootstrap admin password does not update an existing Keycloak administrator.
+
+On SELinux-enabled hosts, Docker relabels the realm import file for shared container access; the file remains mounted read-only. This changes that file's host SELinux label.
+
 #### Caddy
 
 Add site blocks like these to the separately managed Caddy configuration. Replace both hostnames and **replace `203.0.113.42` with your own trusted administrator's public IP address**; add any other trusted IPv4 or IPv6 addresses as needed. Caddy must be directly reachable by clients for this `remote_ip` restriction to identify the administrator correctly. The example uses the default loopback ports:
