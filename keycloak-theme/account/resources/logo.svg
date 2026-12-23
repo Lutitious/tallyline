@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="32" viewBox="0 0 172 32">
+  <style>
+    .text { fill: #4c4f69; font: 700 20px system-ui, sans-serif; letter-spacing: -.5px; }
+    .accent { fill: #8839ef; }
+    @media (prefers-color-scheme: dark) {
+      .text { fill: #c6d0f5; }
+      .accent { fill: #ca9ee6; }
+    }
+  </style>
+  <path class="accent" d="M1 20h4v9H1zm7-5h4v14H8zm7-5h4v19h-4z"/>
+  <text class="text" x="28" y="24">tallyline<tspan class="accent">.</tspan></text>
+</svg>

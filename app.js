@@ -38,6 +38,7 @@
   let accountInstances = [];
   let accountMenuOpen = false;
   let accountAvatarUrl = "";
+  let accountAvatarHash = "";
   let gravatarUnavailable = false;
   let authError = "";
 
@@ -130,6 +131,7 @@
     try {
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email.trim().toLowerCase()));
       const hash = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      accountAvatarHash = hash;
       accountAvatarUrl = `https://gravatar.com/avatar/${hash}?s=96&d=identicon`;
     } catch (error) {
       console.warn("Could not create the Gravatar image URL.", error);
@@ -160,11 +162,19 @@
       </div>`;
   }
 
+  function keycloakAppearanceUrl(url) {
+    const target = new URL(url);
+    target.searchParams.set("tallyline_theme", preferences.theme);
+    target.searchParams.set("tallyline_accent", preferences.accent || "default");
+    return target;
+  }
+
   async function signIn(createAfter = false) {
     if (!keycloak) throw new Error(authError || "Admin sign-in is not ready yet.");
     if (createAfter) sessionStorage.setItem("tallyline.createAfterLogin", "1");
     sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
-    await keycloak.login({ redirectUri: `${location.origin}${location.pathname}` });
+    const target = keycloakAppearanceUrl(await keycloak.createLoginUrl({ redirectUri: `${location.origin}${location.pathname}` }));
+    window.location.assign(target.href);
   }
 
   function openModal(title, content, kicker = "TALLYLINE") {
@@ -647,7 +657,9 @@
       } else if (action === "manage-account") {
         if (!keycloak?.authenticated) throw new Error("Sign in to manage your account.");
         accountMenuOpen = false;
-        await keycloak.accountManagement();
+        const target = keycloakAppearanceUrl(keycloak.createAccountUrl({ redirectUri: `${location.origin}${location.pathname}` }));
+        target.hash = new URLSearchParams({ tallyline_avatar: accountAvatarHash || "none" }).toString();
+        window.location.assign(target.href);
       } else if (action === "new-count") {
         if (keycloak?.authenticated) createForm();
         else await signIn(true);

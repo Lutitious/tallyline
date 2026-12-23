@@ -38,6 +38,7 @@ services:
       - "127.0.0.1:${KEYCLOAK_PORT:-8081}:8080"
     volumes:
       - ./keycloak-realm.production.json:/opt/keycloak/data/import/tallyline-realm.json:ro,z
+      - ./keycloak-theme:/opt/keycloak/themes/tallyline:ro,z
 
   tallyline:
     build: .

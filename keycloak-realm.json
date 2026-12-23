@@ -1,6 +1,9 @@
 {
   "realm": "tallyline",
+  "displayName": "Tallyline",
   "enabled": true,
+  "loginTheme": "tallyline",
+  "accountTheme": "tallyline",
   "registrationAllowed": true,
   "accessTokenLifespan": 300,
   "clients": [

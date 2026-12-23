@@ -1,0 +1,199 @@
+:root {
+  color-scheme: light;
+  --page: #eff1f5;
+  --panel: #ffffff;
+  --sidebar: #e6e9ef;
+  --panel-hover: #dce0e8;
+  --border: #bcc0cc;
+  --text: #4c4f69;
+  --accent: #8839ef;
+  --accent-foreground: #ffffff;
+  --input: #ffffff;
+  --focus: #1e66f5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tallyline-theme="latte"]) {
+    color-scheme: dark;
+    --page: #303446;
+    --panel: #414559;
+    --sidebar: #292c3c;
+    --panel-hover: #51576d;
+    --border: #626880;
+    --text: #c6d0f5;
+    --accent: #ca9ee6;
+    --accent-foreground: #232634;
+    --input: #292c3c;
+    --focus: #8caaee;
+  }
+}
+
+:root[data-tallyline-theme="frappe"] {
+  color-scheme: dark;
+  --page: #303446;
+  --panel: #414559;
+  --sidebar: #292c3c;
+  --panel-hover: #51576d;
+  --border: #626880;
+  --text: #c6d0f5;
+  --accent: #ca9ee6;
+  --accent-foreground: #232634;
+  --input: #292c3c;
+  --focus: #8caaee;
+}
+
+body {
+  background: var(--page);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.pf-v5-c-page {
+  --pf-v5-c-page--BackgroundColor: var(--page);
+  --pf-v5-c-page__main-section--BackgroundColor: var(--page);
+}
+
+.pf-v5-c-masthead,
+.pf-v5-c-page__sidebar {
+  background: var(--sidebar);
+  color: var(--text);
+}
+
+.pf-v5-c-masthead {
+  border-bottom: 1px solid var(--border);
+}
+
+.pf-v5-c-masthead__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+}
+
+.pf-v5-c-masthead__brand img {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.pf-v5-c-masthead__brand::before {
+  width: 19px;
+  height: 19px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 100% / 4px 9px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 7px 100% / 4px 14px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 14px 100% / 4px 19px no-repeat;
+  content: "";
+}
+
+.pf-v5-c-masthead__brand::after {
+  content: "tallyline.";
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -.5px;
+}
+
+.pf-v5-c-masthead [data-testid="referrer-link"][hidden] {
+  display: none !important;
+}
+
+.pf-v5-c-masthead .pf-v5-c-button.pf-m-plain,
+.pf-v5-c-masthead .pf-v5-c-menu-toggle {
+  color: var(--text);
+}
+
+.pf-v5-c-masthead .pf-v5-c-toolbar {
+  background: var(--sidebar);
+}
+
+.pf-v5-c-masthead .pf-v5-c-menu-toggle {
+  background: var(--panel);
+}
+
+:root[data-tallyline-avatar] .pf-v5-c-masthead .pf-v5-c-toolbar__item:has(> .pf-v5-c-avatar) {
+  position: relative;
+}
+
+:root[data-tallyline-avatar] .pf-v5-c-masthead .pf-v5-c-toolbar__item:has(> .pf-v5-c-avatar)::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--tallyline-avatar-image) center / cover no-repeat;
+  content: "";
+  pointer-events: none;
+}
+
+.pf-v5-c-nav .pf-v5-c-nav__link {
+  color: var(--text);
+}
+
+.pf-v5-c-nav .pf-v5-c-nav__link:hover,
+.pf-v5-c-nav .pf-v5-c-nav__link.pf-m-current {
+  background: var(--panel-hover);
+  color: var(--text);
+}
+
+.pf-v5-c-nav .pf-v5-c-nav__link.pf-m-current::before {
+  border-color: var(--accent);
+}
+
+.pf-v5-c-page__main,
+.pf-v5-c-page__main-section {
+  background: var(--page);
+  color: var(--text);
+}
+
+.pf-v5-c-page__main :is(h1, h2, h3, label) {
+  color: var(--text);
+}
+
+.pf-v5-c-page__main .pf-v5-c-card,
+.pf-v5-c-page__main .pf-v5-c-data-list__item {
+  --pf-v5-c-card--BackgroundColor: var(--panel);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+}
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: var(--input);
+  --pf-v5-c-form-control--BorderBottomColor: var(--border);
+  background: var(--input);
+  color: var(--text);
+}
+
+.pf-v5-c-form-control input,
+.pf-v5-c-form-control select {
+  color: var(--text);
+}
+
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--accent);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--accent);
+  --pf-v5-c-button--m-primary--Color: var(--accent-foreground);
+  --pf-v5-c-button--m-primary--hover--Color: var(--accent-foreground);
+}
+
+.pf-v5-c-button.pf-m-link {
+  --pf-v5-c-button--m-link--Color: var(--accent);
+  --pf-v5-c-button--m-link--hover--Color: var(--accent);
+}
+
+.pf-v5-c-button.pf-m-secondary {
+  --pf-v5-c-button--m-secondary--Color: var(--text);
+  --pf-v5-c-button--m-secondary--hover--Color: var(--text);
+  --pf-v5-c-button--m-secondary--after--BorderColor: var(--border);
+  --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--accent);
+}
+
+a {
+  color: var(--accent);
+}
+
+:is(a, button, input, select):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

@@ -1,0 +1,146 @@
+:root {
+  color-scheme: light;
+  --page: #eff1f5;
+  --panel: #ffffff;
+  --panel-raised: #e6e9ef;
+  --border: #bcc0cc;
+  --text: #4c4f69;
+  --muted: #6c6f85;
+  --accent: #8839ef;
+  --accent-foreground: #ffffff;
+  --input: #ffffff;
+  --focus: #1e66f5;
+  --danger: #9b1530;
+  --shadow: #0003;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tallyline-theme="latte"]) {
+    color-scheme: dark;
+    --page: #303446;
+    --panel: #414559;
+    --panel-raised: #51576d;
+    --border: #626880;
+    --text: #c6d0f5;
+    --muted: #a5adce;
+    --accent: #ca9ee6;
+    --accent-foreground: #232634;
+    --input: #292c3c;
+    --focus: #8caaee;
+    --danger: #f2d5cf;
+  }
+}
+
+:root[data-tallyline-theme="frappe"] {
+  color-scheme: dark;
+  --page: #303446;
+  --panel: #414559;
+  --panel-raised: #51576d;
+  --border: #626880;
+  --text: #c6d0f5;
+  --muted: #a5adce;
+  --accent: #ca9ee6;
+  --accent-foreground: #232634;
+  --input: #292c3c;
+  --focus: #8caaee;
+  --danger: #f2d5cf;
+}
+
+.login-pf body {
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.pf-v5-c-login {
+  --pf-v5-c-login--BackgroundColor: var(--page);
+}
+
+.pf-v5-c-login__container {
+  grid-template-columns: minmax(0, 27rem);
+}
+
+#kc-header-wrapper {
+  color: var(--text) !important;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -.5px;
+  text-transform: none;
+}
+
+#kc-header-wrapper::after {
+  color: var(--accent);
+  content: ".";
+}
+
+.pf-v5-c-login__main {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 26px var(--shadow);
+  color: var(--text);
+}
+
+.pf-v5-c-login__main-header {
+  border-top: 4px solid var(--accent);
+  border-radius: 5px 5px 0 0;
+}
+
+#kc-page-title,
+.pf-v5-c-form__label,
+.pf-v5-c-check__label,
+.pf-v5-c-login__main-footer-band,
+.pf-v5-c-helper-text__item-text {
+  color: var(--text);
+}
+
+#kc-page-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.4px;
+}
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: var(--input);
+  --pf-v5-c-form-control--BorderBottomColor: var(--border);
+  --pf-v5-c-form-control--before--BorderColor: var(--border);
+  background: var(--input);
+  color: var(--text);
+}
+
+.pf-v5-c-form-control input,
+.pf-v5-c-form-control select {
+  color: var(--text);
+}
+
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--accent);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--accent);
+  --pf-v5-c-button--m-primary--Color: var(--accent-foreground);
+  --pf-v5-c-button--m-primary--hover--Color: var(--accent-foreground);
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.pf-v5-c-button.pf-m-control {
+  color: var(--text);
+}
+
+.pf-v5-c-login a {
+  color: var(--accent);
+}
+
+.pf-v5-c-login a:hover {
+  text-decoration: underline;
+}
+
+.pf-v5-c-login :is(a, button, input, select):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pf-v5-c-login .pf-m-error,
+.pf-v5-c-login .pf-m-danger .kc-feedback-text {
+  color: var(--danger);
+}

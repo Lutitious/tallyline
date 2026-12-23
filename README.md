@@ -25,7 +25,7 @@ To change the loopback ports, set `TALLYLINE_PORT` and `KEYCLOAK_PORT` in `.env.
 
 Docker Compose interpolates `$` in unquoted and double-quoted `.env` values. Use single quotes around a value containing `$`, or generate hexadecimal passwords as suggested above. PostgreSQL applies its initial password only when its data volume is created: changing `KEYCLOAK_DB_PASSWORD` later also requires changing the database user's password in PostgreSQL. Likewise, changing the bootstrap admin password does not update an existing Keycloak administrator.
 
-On SELinux-enabled hosts, Docker relabels the realm import file for shared container access; the file remains mounted read-only. This changes that file's host SELinux label.
+On SELinux-enabled hosts, Docker relabels the realm import file and theme directory for shared container access; they remain mounted read-only. This changes their host SELinux labels.
 
 #### Caddy
 
@@ -58,6 +58,18 @@ The realm is imported only when first created. Changing `.env.production` later 
 
 Anyone who can reach the sign-in service can register an account and create their own instances. Consider abuse, capacity, monitoring, updates and access controls before opening registration to the internet. This remains an unaudited prototype, not an official election system.
 
+#### Keycloak theme on an existing deployment
+
+The supplied Tallyline Keycloak theme covers sign-in, registration and account management. New realms select it automatically. To use it with an existing realm, deploy the updated application, Compose file and `keycloak-theme` directory, then rebuild Tallyline and recreate both services without removing their data:
+
+```sh
+docker compose --env-file .env.production -f compose.production.yaml up -d --build --no-deps --force-recreate keycloak tallyline
+```
+
+Use your actual environment filename if it differs. In the Keycloak admin console, select the **tallyline** realm, open **Realm settings → Themes**, set both **Login theme** and **Account theme** to `tallyline`, and save. For the local Compose setup, use `docker compose up -d --build --no-deps --force-recreate keycloak tallyline` instead. Recreate Keycloak after theme updates and refresh the browser if it has cached older styles. Do not remove the volumes to install the theme.
+
+Opening sign-in or account management from Tallyline passes its selected theme and accent to Keycloak, which remembers them in that browser. Direct Keycloak visits use the last received preference, or the browser's light/dark preference if none has been received. To show the signed-in user's Gravatar in account management, Tallyline passes the email's SHA-256 hash in the URL fragment; it is removed from the address and kept only for the current browser tab. Keycloak can also calculate the hash from the account profile. The email address itself is not passed in the URL. Gravatar receives the hash when the image is requested; if loading fails, Keycloak retains its default avatar.
+
 ### Local quick start with Docker
 
 Install Docker with Compose, then run:
@@ -84,7 +96,7 @@ Tallyline requires Python 3.9+, Node.js/npm for the browser adapter, and a separ
    .venv/bin/python -m pip install -r requirements.txt
    npm ci
    ```
-2. Set up Keycloak with a persistent database. Follow the [Keycloak setup guides](https://www.keycloak.org/guides); its development mode is for local testing only. In the Keycloak admin console, create a realm by importing [keycloak-realm.json](./keycloak-realm.json). The `tallyline` realm enables public registration and uses Keycloak's standard username/password login flow. It also creates the `tallyline-web` client with PKCE and the `tallyline-api` audience.
+2. Set up Keycloak with a persistent database. Follow the [Keycloak setup guides](https://www.keycloak.org/guides); its development mode is for local testing only. Install [keycloak-theme](./keycloak-theme) as the `tallyline` theme in Keycloak's themes directory; the theme is designed for Keycloak 26.2.5. In the Keycloak admin console, create a realm by importing [keycloak-realm.json](./keycloak-realm.json). The `tallyline` realm enables public registration and uses Keycloak's standard username/password login flow. It also creates the `tallyline-web` client with PKCE and the `tallyline-api` audience.
 3. The imported client permits `http://localhost:8000` and `http://127.0.0.1:8000` for local testing. For another address, update the client's **Valid redirect URIs**, **Valid post logout redirect URIs**, and **Web origins** to the exact Tallyline HTTPS address. Do not use wildcard origins.
 4. Start Tallyline:
    ```sh
